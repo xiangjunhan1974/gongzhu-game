@@ -1,0 +1,161 @@
+﻿现在给你详细的部署指南：
+
+🚀 部署方式总览
+这个项目有三个独立的部分需要部署：
+
+模块	用途	本地开发端口	生产部署方式
+后端服务	API + WebSocket	3000	Node.js 持续运行
+游戏客户端	玩家游戏界面	5173	构建为静态文件
+管理后台	管理员界面	5174	构建为静态文件
+方式一：本地开发部署（最简单）
+适合本地测试、开发调试：
+
+1. 启动后端服务
+bash
+复制
+cd c:/Users/hanxj/WorkBuddy/Claw/gongzhu-game/server
+npm start
+访问地址：http://localhost:3000
+这是游戏的核心，必须先启动
+2. 启动游戏客户端（新终端窗口）
+bash
+复制
+cd c:/Users/hanxj/WorkBuddy/Claw/gongzhu-game/client
+npm run dev
+访问地址：http://localhost:5173
+这就是玩家看到的游戏界面
+3. 启动管理后台（新终端窗口）
+bash
+复制
+cd c:/Users/hanxj/WorkBuddy/Claw/gongzhu-game/admin
+npm run dev
+访问地址：http://localhost:5174
+管理员登录界面
+方式二：生产环境部署（服务器）
+适合部署到云服务器，让其他人能访问：
+
+第一步：后端部署
+bash
+复制
+# 进入服务器项目目录
+cd /path/to/gongzhu-game/server
+
+# 安装依赖（如果还没装）
+npm install
+
+# 生产环境启动（使用 PM2 守护进程）
+npm install -g pm2
+pm2 start src/app.js --name gongzhu-server
+
+# 查看运行状态
+pm2 status
+pm2 logs gongzhu-server
+后端访问地址：http://%E4%BD%A0%E7%9A%84%E6%9C%8D%E5%8A%A1%E5%99%A8IP:3000
+
+第二步：前端构建部署
+游戏客户端构建
+bash
+复制
+cd /path/to/gongzhu-game/client
+
+# 修改后端地址（编辑 .env.production 或 vite.config.ts）
+# 将 http://localhost:3000 改为你的服务器地址
+
+# 构建生产版本
+npm run build
+
+# 生成的静态文件在 dist/ 目录
+管理后台构建
+bash
+复制
+cd /path/to/gongzhu-game/admin
+
+# 同样修改后端地址为你的服务器IP
+
+# 构建生产版本
+npm run build
+
+# 生成的静态文件在 dist/ 目录
+第三步：Nginx 配置（推荐）
+nginx
+复制
+server {
+    listen 80;
+    server_name your-domain.com;  # 你的域名或IP
+    
+    # 游戏客户端
+    location / {
+        root /path/to/gongzhu-game/client/dist;
+        try_files $uri $uri/ /index.html;
+    }
+    
+    # 管理后台
+    location /admin {
+        alias /path/to/gongzhu-game/admin/dist;
+        try_files $uri $uri/ /admin/index.html;
+    }
+    
+    # 后端 API 代理
+    location /api/ {
+        proxy_pass http://localhost:3000/;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_set_header Host $host;
+    }
+    
+    # WebSocket 代理
+    location /socket.io/ {
+        proxy_pass http://localhost:3000/socket.io/;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+    }
+}
+📋 快速检查清单
+部署前检查
+ 服务器已安装 Node.js (v16+)
+ 服务器已安装 Nginx（如用方式二）
+ 防火墙开放 3000 端口（后端）和 80/443 端口（前端）
+ 修改前端配置中的后端地址（从 localhost 改为服务器IP）
+关键配置文件修改
+1. 后端配置 (server/.env)
+
+env
+复制
+PORT=3000
+JWT_SECRET=你的密钥（随机字符串）
+2. 前端 API 地址 (client/src/socket/index.ts 和 client/src/api/)
+
+typescript
+复制
+// 将 http://localhost:3000 改为你的服务器地址
+const SOCKET_URL = 'http://你的服务器IP:3000'
+🔧 常见问题
+问题	解决方案
+前端连不上后端	检查后端是否运行，防火墙是否开放3000端口
+WebSocket 连接失败	确保 Nginx 配置了 WebSocket 代理
+刷新页面404	Nginx 需要配置 try_files 指向 index.html
+跨域错误	后端已配置 CORS，检查前端地址是否正确
+💡 最简单的部署流程（推荐新手）
+如果你有一台 Linux 服务器，按以下步骤：
+
+bash
+复制
+# 1. 上传项目到服务器
+scp -r gongzhu-game root@你的服务器IP:/opt/
+
+# 2. SSH 登录服务器
+ssh root@你的服务器IP
+
+# 3. 启动后端
+cd /opt/gongzhu-game/server
+npm install
+pm2 start src/app.js --name gongzhu-server
+
+# 4. 构建前端
+cd /opt/gongzhu-game/client && npm install && npm run build
+cd /opt/gongzhu-game/admin && npm install && npm run build
+
+# 5. 安装 Nginx 并配置（上面给的配置）
+# 6. 访问 http://你的服务器IP 即可玩游戏

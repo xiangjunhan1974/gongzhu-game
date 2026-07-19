@@ -1,0 +1,97 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 145 60% 12%;
+    --foreground: 0 0% 100%;
+    --card: 145 50% 18%;
+    --card-foreground: 0 0% 100%;
+    --primary: 145 60% 35%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 145 40% 25%;
+    --secondary-foreground: 0 0% 100%;
+    --muted: 145 30% 20%;
+    --muted-foreground: 0 0% 70%;
+    --accent: 48 100% 50%;
+    --accent-foreground: 0 0% 0%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 145 30% 25%;
+    --input: 145 30% 20%;
+    --ring: 48 100% 50%;
+    --radius: 0.5rem;
+    --border: 0 0% 89.8%; /* 默认浅灰边框，可按设计稿调整 */
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-table-green text-white;
+    font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  }
+}
+
+/* 扑克牌样式 */
+.card {
+  @apply relative w-16 h-24 bg-white rounded-lg shadow-lg flex flex-col items-center justify-center cursor-pointer transition-all duration-200;
+}
+
+.card:hover {
+  @apply shadow-xl -translate-y-2;
+}
+
+.card.selected {
+  @apply -translate-y-4 ring-2 ring-gold;
+}
+
+.card.red {
+  @apply text-red-600;
+}
+
+.card.black {
+  @apply text-gray-900;
+}
+
+/* 牌桌背景 */
+.table-bg {
+  background: radial-gradient(ellipse at center, #1A4731 0%, #0D3328 100%);
+}
+
+/* 金色按钮 */
+.btn-gold {
+  @apply bg-gradient-to-b from-gold to-gold-dark text-black font-bold px-6 py-3 rounded-lg shadow-lg transition-all duration-200;
+}
+
+.btn-gold:hover {
+  @apply from-yellow-300 to-yellow-600 shadow-xl;
+}
+
+.btn-gold:active {
+  @apply transform scale-95;
+}
+
+/* 玻璃效果 */
+.glass {
+  @apply bg-white/10 backdrop-blur-md border border-white/20 rounded-xl;
+}
+
+/* 动画 */
+@keyframes dealCard {
+  0% {
+    transform: translateY(-100px) scale(0.5);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+.animate-deal {
+  animation: dealCard 0.3s ease-out;
+}

@@ -1,0 +1,22 @@
+{
+  "heartbeat": {
+    "timeout": 300000,
+    "interval": 30000,
+    "clientInterval": 30000
+  },
+  "game": {
+    "maxPlayers": 4,
+    "minPlayers": 2,
+    "maxSpectators": 50,
+    "aiThinkingDelay": 1000
+  },
+  "voice": {
+    "enabled": true,
+    "maxParticipants": 4
+  },
+  "room": {
+    "maxRooms": 100,
+    "defaultAllowSpectator": true,
+    "passwordRequired": false
+  }
+}
